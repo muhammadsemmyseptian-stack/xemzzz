@@ -1,3 +1,5 @@
+import { calculatePosition } from "./calculator-core.mjs";
+
 const form = document.getElementById("calculator-form");
 const fields = {
   balance: document.getElementById("balance"),
@@ -75,39 +77,30 @@ function calculate() {
   if (!(riskPercent > 0 && riskPercent <= 100)) return showError("Risiko harus berada di atas 0% dan maksimal 100%.");
   if (!(reward > 0)) return showError("Risk : Reward harus lebih besar dari 0.");
 
-  const riskBudget = balance * riskPercent / 100;
-  // App-specific unit: 1 input unit = USD 0.10 price movement.
-  // Model assumption: 1 cent lot is approximately 1 troy ounce;
-  // therefore each unit costs about 10 USC per cent lot.
-  const lossPerLotUsc = sl * 10;
-  const rawLot = riskBudget / lossPerLotUsc;
-  const lot = Math.floor((rawLot + 1e-10) * 100) / 100;
+  try {
+    const result = calculatePosition(balance, sl, riskPercent, reward);
+    output.riskAmount.textContent = fmt(result.riskBudgetUsc);
+    output.loss.textContent = fmt(result.potentialLossUsc);
+    output.tp.textContent = fmt(result.takeProfitUnits);
+    output.profit.textContent = fmt(result.potentialProfitUsc);
+    output.priceMove.textContent = "$" + fmt(result.priceMoveUsd);
+    output.actualRisk.textContent = fmt(result.actualRiskPercent) + "%";
 
-  const takeProfitUnits = sl * reward;
-  const priceMoveUsd = sl * 0.10;
-  const potentialLoss = lot * lossPerLotUsc;
-  const potentialProfit = lot * takeProfitUnits * 10;
-  const actualRiskPercent = potentialLoss / balance * 100;
+    if (result.belowMinimum) {
+      output.lot.textContent = "—";
+      output.lotNote.textContent = "Budget risiko belum cukup untuk minimum 0.01 cent lot pada jarak SL ini.";
+      output.state.textContent = "DI BAWAH MINIMUM";
+    } else {
+      output.lot.textContent = lotFmt.format(result.lot);
+      output.lotNote.textContent = "Dibulatkan ke bawah per 0.01 cent lot agar potensi kerugian tidak melewati budget risiko.";
+      output.state.textContent = "HASIL TERHITUNG";
+    }
 
-  output.riskAmount.textContent = fmt(riskBudget);
-  output.loss.textContent = fmt(potentialLoss);
-  output.tp.textContent = fmt(takeProfitUnits);
-  output.profit.textContent = fmt(potentialProfit);
-  output.priceMove.textContent = "$" + fmt(priceMoveUsd);
-  output.actualRisk.textContent = fmt(actualRiskPercent) + "%";
-
-  if (lot < 0.01) {
-    output.lot.textContent = "—";
-    output.lotNote.textContent = "Budget risiko belum cukup untuk minimum 0.01 cent lot pada jarak SL ini.";
-    output.state.textContent = "DI BAWAH MINIMUM";
-  } else {
-    output.lot.textContent = lotFmt.format(lot);
-    output.lotNote.textContent = "Dibulatkan ke bawah per 0.01 cent lot agar potensi kerugian tidak melewati budget risiko.";
-    output.state.textContent = "HASIL TERHITUNG";
+    output.message.textContent = "Perkiraan berdasarkan model 1 cent lot ≈ 1 troy ounce. Spread, komisi, slippage, dan spesifikasi akun dapat mengubah hasil aktual.";
+    saveInputs();
+  } catch (error) {
+    showError(error instanceof Error ? error.message : "Periksa kembali input kalkulator.");
   }
-
-  output.message.textContent = "Perkiraan berdasarkan model 1 cent lot ≈ 1 troy ounce. Spread, komisi, slippage, dan spesifikasi akun dapat mengubah hasil aktual.";
-  saveInputs();
 }
 
 form.addEventListener("submit", (event) => {
