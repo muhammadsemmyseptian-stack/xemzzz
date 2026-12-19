@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#080d1a">
+  <meta name="description" content="Kalkulator lot XAUUSDc Exness Standard Cent dari Semmy Gold. Bisa digunakan offline.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Semmy Gold">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <link rel="stylesheet" href="./styles.css">
+  <title>Semmy Gold Calculator</title>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">S</div>
+        <div>
+          <div class="eyebrow">XAUUSDc · STANDARD CENT</div>
+          <h1>SEMMY <span>GOLD</span></h1>
+        </div>
+      </div>
+      <div class="offline-status"><span class="status-dot"></span><span id="connection-status">SIAP</span></div>
+    </header>
+
+    <section class="intro">
+      <p class="eyebrow">POSITION SIZE CALCULATOR</p>
+      <h2>Hitung lot.<br><span>Jaga risiko.</span></h2>
+      <p class="intro-copy">Kalkulator offline untuk akun Exness Standard Cent.</p>
+    </section>
+
+    <form id="calculator-form" autocomplete="off">
+      <section class="panel inputs-panel">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">01 / INPUT TRADE</p>
+            <h3>Parameter posisi</h3>
+          </div>
+          <button class="text-button" type="button" id="reset-button">Reset</button>
+        </div>
+
+        <label class="field">
+          <span class="field-label">Saldo akun <small>USC</small></span>
+          <input id="balance" name="balance" type="number" inputmode="decimal" min="0" step="any" placeholder="Contoh: 2520" required>
+          <span class="field-help">Masukkan saldo cent yang terlihat di Exness.</span>
+        </label>
+
+        <div class="field-grid">
+          <label class="field">
+            <span class="field-label">Jarak SL <small>unit kalkulator</small></span>
+            <input id="stop-loss" name="stopLoss" type="number" inputmode="decimal" min="0.01" step="any" value="60" required>
+            <span class="field-help">60 unit = pergerakan harga $6.00.</span>
+          </label>
+          <label class="field">
+            <span class="field-label">Risiko <small>% saldo</small></span>
+            <input id="risk" name="risk" type="number" inputmode="decimal" min="0.01" max="100" step="any" value="1" required>
+            <span class="field-help">Default 1%, bisa diubah.</span>
+          </label>
+        </div>
+
+        <label class="field">
+          <span class="field-label">Risk : Reward <small>1 : X</small></span>
+          <input id="reward" name="reward" type="number" inputmode="decimal" min="0.1" step="any" value="3" required>
+          <span class="field-help">Contoh 3 berarti target profit 3 kali risiko.</span>
+        </label>
+
+        <button class="calculate-button" type="submit">
+          <span>Hitung posisi</span><span aria-hidden="true">↗</span>
+        </button>
+      </section>
+    </form>
+
+    <section class="results" aria-live="polite">
+      <div class="results-heading">
+        <div>
+          <p class="eyebrow">02 / HASIL PERHITUNGAN</p>
+          <h3>Rekomendasi posisi</h3>
+        </div>
+        <span class="result-tag" id="result-state">MENUNGGU INPUT</span>
+      </div>
+
+      <div class="hero-result">
+        <span class="result-label">REKOMENDASI LOT</span>
+        <div class="lot-line"><strong id="lot-size">—</strong><span>cent lot</span></div>
+        <p id="lot-note">Masukkan saldo untuk menghitung ukuran posisi.</p>
+      </div>
+
+      <div class="metric-grid">
+        <article class="metric-card">
+          <span>Budget risiko</span>
+          <strong id="risk-amount">—</strong>
+          <small>USC</small>
+        </article>
+        <article class="metric-card">
+          <span>Potensi kerugian</span>
+          <strong id="potential-loss">—</strong>
+          <small>USC</small>
+        </article>
+        <article class="metric-card">
+          <span>Take profit</span>
+          <strong id="take-profit">—</strong>
+          <small>unit kalkulator</small>
+        </article>
+        <article class="metric-card positive">
+          <span>Potensi profit</span>
+          <strong id="potential-profit">—</strong>
+          <small>USC</small>
+        </article>
+      </div>
+
+      <div class="detail-row">
+        <span>Risiko aktual setelah pembulatan lot</span>
+        <strong id="actual-risk">—</strong>
+      </div>
+      <div class="detail-row">
+        <span>Pergerakan harga untuk SL</span>
+        <strong id="price-move">—</strong>
+      </div>
+      <p class="validation-message" id="validation-message" role="status"></p>
+    </section>
+
+    <section class="assumptions">
+      <p class="eyebrow">CATATAN PERHITUNGAN</p>
+      <p>Unit SL di aplikasi ini memakai konvensi khusus: <strong>1 unit = $0.10</strong> pergerakan harga XAUUSD. Jadi 60 unit berarti $6.00, bukan 60 pip broker berukuran $0.01.</p>
+      <p>Model menghitung 1 cent lot ≈ 1 troy ounce dan membulatkan lot ke bawah dalam langkah 0.01. Cocokkan contract specification pada akun Exness kamu sebelum dipakai untuk trading riil.</p>
+    </section>
+
+    <footer>
+      <span>SEMMY GOLD CALCULATOR</span>
+      <span>OFFLINE · HOME SCREEN READY</span>
+    </footer>
+  </main>
+  <script src="./app.js" defer></script>
+</body>
+</html>
