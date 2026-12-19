@@ -4,6 +4,7 @@ const APP_FILES = [
   "./index.html",
   "./styles.css",
   "./app.js",
+  "./calculator-core.mjs",
   "./manifest.webmanifest",
   "./icon.svg",
   "./apple-touch-icon.png"
